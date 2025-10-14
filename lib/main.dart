@@ -29,13 +29,13 @@ Future<void> main() async {
   // 2. Set up our service locator.
   await setupLocator();
 
-  // // 3. Initialize Firebase services
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
-  // 4. Initialize Firebase Cloud Messaging
-  await FirebaseApi().initNotifications();
+  // // // 3. Initialize Firebase services
+  // await Firebase.initializeApp(
+  //   options: DefaultFirebaseOptions.currentPlatform,
+  // );
+  //
+  // // 4. Initialize Firebase Cloud Messaging
+  // await FirebaseApi().initNotifications();
 
   // Now it's safe to get services.
   final bool isLoggedIn = getIt<StorageService>().getToken() != null;
