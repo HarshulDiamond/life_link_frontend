@@ -57,15 +57,11 @@ class DefaultFirebaseOptions {
   // ⚠️ REPLACE WITH YOUR ACTUAL ANDROID VALUES ⚠️
   // You can find these in your project's `android/app/google-services.json` file.
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCDIOBWhNsEIPQeMi0JULq0NQjihhrzS7c',
-    // current_key in google-services.json
-    appId: '1:629520391803:android:11e9b59532a3537e230cde',
-    // mobisdk_app_id in google-services.json
-    messagingSenderId: '629520391803',
-    // project_number in google-services.json
-    projectId: 'blood-near-by-1b36e',
-    // project_id in google-services.json
-    storageBucket: 'blood-near-by-1b36e.firebasestorage.app', // storage_bucket in google-services.json
+    apiKey: 'AIzaSyCDIOBWhNsEIPQeMi0JULq0NQjihhrzS7c', // from current_key
+    appId: '1:629520391803:android:1046c2a087896711230cde', // from mobilesdk_app_id
+    messagingSenderId: '629520391803', // project_number
+    projectId: 'blood-near-by-1b36e', // project_id
+    storageBucket: 'blood-near-by-1b36e.firebasestorage.app', // storage_bucket
   );
 
 // ============== IOS CONFIGURATION ==============
