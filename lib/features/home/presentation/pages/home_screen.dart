@@ -5,6 +5,7 @@ import 'package:life_link/app/widgets/secondary_button.dart';
 import 'package:life_link/core/di/service_locator.dart';
 import 'package:life_link/core/services/storage_service.dart';
 import 'package:life_link/features/auth/presentation/pages/login_screen.dart';
+import 'package:life_link/features/home/presentation/pages/blood_camps.dart';
 import 'package:life_link/features/home/presentation/pages/profile.dart';
 
 import 'about_us.dart';
@@ -41,8 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static final List<Widget> _widgetOptions = <Widget>[
     const NearbyRequestsScreen(),
     const Center(child: CreateRequestScreen()), // Placeholder
-    const Center(child: Text('Profile Page')), // Placeholder
-
+    const Center(child:CreateCampScreen()), // Placeholder
   ];
 
   void _onItemTapped(int index) {
