@@ -84,10 +84,9 @@ class _RequestsListState extends State<_RequestsList> {
   @override
   void initState() {
     super.initState();
+    // Fetch initial requests when the widget is created
     context.read<RequestsBloc>().add(FetchNearbyRequests(true));
-
     _scrollController.addListener(_onScroll);
-
   }
 
   @override
@@ -111,55 +110,96 @@ class _RequestsListState extends State<_RequestsList> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<RequestsBloc, RequestsState>(
-      builder: (context, state) {
-
-        switch (state.status) {
-          case RequestsStatus.failure:
-            return  Center(child: Column(
-              // spacing: 20,
-              children: [
-                Text('Failed to fetch requests.',style: Theme.of(context).textTheme.titleLarge,),
-                Padding(
-                  padding: const EdgeInsets.all(50.0),
-                  child: PrimaryButton(text: "Refresh", onPressed: (){
-                    context.read<RequestsBloc>().add(FetchNearbyRequests(false));
-                  }),
-                )
-              ],
-            ));
-          case RequestsStatus.success:
-            if (state.requests.isEmpty) {
-              return const Center(
-                  child: Text('No active requests found nearby.'));
-            }
-            return ListView.builder(
-              padding: const EdgeInsets.all(8.0),
-              controller: _scrollController,
-              itemCount: state.hasReachedMax
-                  ? state.requests.length
-                  : state.requests.length + 1,
-              itemBuilder: (BuildContext context, int index) {
-                return index >= state.requests.length
-                    ? const _BottomLoader()
-                    : RequestCard(
-                  request: state.requests[index],
-                  userLocation:
-                  (context.read<LocationBloc>().state as LocationSuccess)
-                      .position,
-                );
-              },
-            );
-          case RequestsStatus.initial:
-            return const Center(child: CircularProgressIndicator());
-        }
-      },
+    return Column(
+      children: [
+        // --- [NEW] Header with Title and Refresh Button ---
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Nearby Requests',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(
+                // height: 40,
+                width: 120,
+                child: IconTextButton(
+                  icon: Icons.refresh,
+                
+                  onPressed: () {
+                    // Dispatch event to refetch requests from the start
+                    context.read<RequestsBloc>().add(FetchNearbyRequests(true));
+                  }, text: 'Refresh',
+                ),
+              ),
+            ],
+          ),
+        ),
+        // --- List of Requests ---
+        Expanded(
+          // Expanded is crucial for a ListView inside a Column
+          child: BlocBuilder<RequestsBloc, RequestsState>(
+            builder: (context, state) {
+              switch (state.status) {
+                case RequestsStatus.failure:
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Failed to fetch requests.',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(50.0),
+                          child:
+                          SecondaryButton(text: "Try Again", onPressed: () {
+                            context
+                                .read<RequestsBloc>()
+                                .add(FetchNearbyRequests(true));
+                          }),
+                        )
+                      ],
+                    ),
+                  );
+                case RequestsStatus.success:
+                  if (state.requests.isEmpty) {
+                    return const Center(
+                        child: Text('No active requests found nearby.'));
+                  }
+                  return ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    controller: _scrollController,
+                    itemCount: state.hasReachedMax
+                        ? state.requests.length
+                        : state.requests.length + 1,
+                    itemBuilder: (BuildContext context, int index) {
+                      return index >= state.requests.length
+                          ? const _BottomLoader()
+                          : RequestCard(
+                        request: state.requests[index],
+                        userLocation: (context.read<LocationBloc>().state
+                        as LocationSuccess)
+                            .position,
+                      );
+                    },
+                  );
+                case RequestsStatus.initial:
+                  return const Center(child: CircularProgressIndicator());
+              }
+            },
+          ),
+        ),
+      ],
     );
   }
 }
 
 // --- UI WIDGETS ---
-
 class _BottomLoader extends StatelessWidget {
   const _BottomLoader();
 

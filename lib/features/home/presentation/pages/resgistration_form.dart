@@ -65,7 +65,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       if (!serviceEnabled) {
         setState(() => _locationMessage = 'Location services are disabled.');
         _showErrorSnackBar(_locationMessage);
-        return;
+        // return;
       }
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
@@ -243,9 +243,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
-          title: const Text("Blood Near Me"),
+          title: const Text("Blood Near By"),
           backgroundColor: Colors.red.shade800,
-          titleTextStyle: textTheme.titleLarge?.copyWith(color: Colors.white),
+          titleTextStyle: textTheme.titleMedium?.copyWith(color: Colors.white),
           iconTheme: const IconThemeData(color: Colors.white),
         ),
         body: Center(

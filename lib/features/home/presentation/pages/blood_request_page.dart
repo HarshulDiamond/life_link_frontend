@@ -132,6 +132,13 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
       final uri = Uri.parse('${getIt<BaseConfig>().apiUrl}/blood/request');
       var request = http.MultipartRequest('POST', uri);
 
+      final token = await getIt<StorageService>().getToken();
+      if (token != null && token.isNotEmpty) {
+        request.headers['Authorization'] = token;
+      }
+
+// Optional (recommended)
+      request.headers['Content-Type'] = 'multipart/form-data';
       final locationJson = jsonEncode({
         'type': 'Point',
         'coordinates': [requestData.longitude, requestData.latitude],

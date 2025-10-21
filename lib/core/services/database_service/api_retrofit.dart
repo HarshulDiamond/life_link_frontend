@@ -10,8 +10,6 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:path/path.dart' as p;
 
-
-// IMPORTANT: Make sure the paths to your data models are correct.
 import '../../../features/home/presentation/data/modal/create_request_response.dart';
 import '../../../features/home/presentation/data/modal/send_otp_request.dart';
 import '../../../features/home/presentation/data/modal/update_fcm_token.dart';

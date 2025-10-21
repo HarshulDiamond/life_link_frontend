@@ -27,15 +27,46 @@ Future<void> setupLocator() async {
   );
 
   // --- NETWORK (Dio) ---
+// --- NETWORK (Dio) ---
   getIt.registerSingleton<Dio>(
     Dio(
       BaseOptions(
-        baseUrl: getIt<BaseConfig>().apiUrl, // Get API URL from config
+        baseUrl: getIt<BaseConfig>().apiUrl,
         connectTimeout: const Duration(milliseconds: 15000),
         receiveTimeout: const Duration(milliseconds: 15000),
       ),
-    )..interceptors.add(LogInterceptor(responseBody: true, requestBody: true)),
+    )
+      ..interceptors.add(LogInterceptor(responseBody: true, requestBody: true))
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) async {
+            // Endpoints that do NOT require Authorization
+            const noAuthEndpoints = [
+              '/users/register',
+              '/users/send-otp',
+              '/users/verify-otp',
+              '/users/update-fcm-token',
+            ];
+
+            // If the request path is not in the excluded list, add the token
+            final requiresAuth = !noAuthEndpoints.any((e) => options.path.contains(e));
+
+            if (requiresAuth) {
+              final storage = getIt<StorageService>();
+              final token = await storage.getToken();
+
+              if (token != null && token.isNotEmpty) {
+                options.headers['Authorization'] = token;
+              }
+            }
+
+            return handler.next(options);
+          },
+        ),
+      )
+
   );
+
 
   // --- API CLIENT (Retrofit) ---
   // ✅ 3. UNCOMMENT AND REGISTER your ApiClient. This is the direct fix.

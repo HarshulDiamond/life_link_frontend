@@ -30,12 +30,12 @@ Future<void> main() async {
   await setupLocator();
 
   // // // 3. Initialize Firebase services
-  // await Firebase.initializeApp(
-  //   options: DefaultFirebaseOptions.currentPlatform,
-  // );
-  //
-  // // 4. Initialize Firebase Cloud Messaging
-  // await FirebaseApi().initNotifications();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // 4. Initialize Firebase Cloud Messaging
+  await FirebaseApi().initNotifications();
 
   // Now it's safe to get services.
   final bool isLoggedIn = getIt<StorageService>().getToken() != null;

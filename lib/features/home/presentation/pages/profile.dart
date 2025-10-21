@@ -29,14 +29,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _fetchProfileData();
   }
 
-  void _fetchProfileData() {
+  void _fetchProfileData() async {
     final userId = getIt<StorageService>().getUserId();
     if (userId == null) return;
 
     final uri = Uri.parse('${getIt<BaseConfig>().apiUrl}/users/$userId/profile');
 
+    // ✅ Get token from your StorageService
+    final token = await getIt<StorageService>().getToken();
+
     setState(() {
-      _profileDataFuture = http.get(uri).then((response) {
+      _profileDataFuture = http.get(
+        uri,
+        headers: {
+          if (token != null && token.isNotEmpty)
+            'Authorization': '$token',
+          'Content-Type': 'application/json',
+        },
+      ).then((response) {
         if (response.statusCode == 200) {
           final decoded = json.decode(response.body);
           final profile = UserProfileResponse.fromJson(decoded).data;
@@ -49,13 +59,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+
   Future<void> _updateStatus(String requestId, String newStatus) async {
     final uri = Uri.parse('${getIt<BaseConfig>().apiUrl}/blood/$requestId/status');
-
+    final token = await getIt<StorageService>().getToken();
     try {
       final response = await http.patch(
         uri,
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+          if (token != null && token.isNotEmpty)
+            'Authorization': token,
+          'Content-Type': 'application/json',
+        },
         body: json.encode({'status': newStatus}),
       );
 
@@ -110,7 +125,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         title:Text(
           'Profile',
-          style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
+          style: theme.textTheme.titleMedium?.copyWith(color: Colors.white),
         ),
         centerTitle: false,
         actions: [
@@ -165,7 +180,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'My Blood Requests',
-                      style: theme.textTheme.headlineSmall?.copyWith(
+                      style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
                       ),
@@ -227,7 +242,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             Text(
               user.name ?? 'Unknown User',
-              style: theme.textTheme.headlineMedium?.copyWith(
+              style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
               ),
@@ -275,7 +290,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Patient: ${request.patientName}', style: theme.textTheme.titleLarge),
+            Text('Patient: ${request.patientName}', style: theme.textTheme.titleMedium),
             const SizedBox(height: 6),
             Text('Hospital: ${request.hospitalName}',
                 style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[700])),

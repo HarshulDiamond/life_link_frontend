@@ -10,8 +10,8 @@ abstract class BaseConfig {
 /// Development-specific configuration.
 class DevConfig implements BaseConfig {
   @override
-  // String get apiUrl => 'https://9lifkvuv42.execute-api.ap-south-1.amazonaws.com/default/v1/api';
-  String get apiUrl => 'http://localhost:8000/v1/api';
+  String get apiUrl => 'https://9lifkvuv42.execute-api.ap-south-1.amazonaws.com/default/v1/api';
+  // String get apiUrl => 'http://localhost:8000/v1/api';
 }
 
 /// Production-specific configuration.

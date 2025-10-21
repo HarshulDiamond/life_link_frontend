@@ -80,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // ),
         title:Text(
           'Welcome To Blood Near By',
-          style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
+          style: theme.textTheme.titleMedium?.copyWith(color: Colors.white),
         ),
         centerTitle: false,
         actions: [

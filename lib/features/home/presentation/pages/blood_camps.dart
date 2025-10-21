@@ -93,7 +93,13 @@ class _CreateCampScreenState extends State<CreateCampScreen> {
 
       // --- DIRECT HTTP MULTIPART REQUEST LOGIC ---
       final uri = Uri.parse('${getIt<BaseConfig>().apiUrl}/camps/create'); // Example endpoint
+      final token = await getIt<StorageService>().getToken();
+
       var request = http.MultipartRequest('POST', uri);
+      if (token != null && token.isNotEmpty) {
+        request.headers['Authorization'] = '$token';
+      }
+
       final storage = getIt<StorageService>();
       // Add form fields
       request.fields['name'] = campData.name;

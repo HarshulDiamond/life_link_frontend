@@ -18,26 +18,78 @@ class FirebaseApi {
   final _firebaseMessaging = FirebaseMessaging.instance;
   final _localNotifications = FlutterLocalNotificationsPlugin();
 
+
+  /// Initializes notifications, handles token storage, and updates the backend.
   Future<void> initNotifications() async {
-    // 🔹 Request user permission
+    // 🔹 Request user permission for notifications
     await _firebaseMessaging.requestPermission();
 
-    // 🔹 Get token
+    // 🔹 Get the current FCM token
     final fcmToken = await _firebaseMessaging.getToken();
+    if (fcmToken == null) {
+      // Could not get the token, maybe log this or handle it
+      if (kDebugMode) {
+        print('Failed to get FCM token.');
+      }
+      return;
+    }
+
     if (kDebugMode) {
       print('FCM Token: $fcmToken');
     }
-    if(fcmToken!=null &&getIt<StorageService>().getToken()!=null ) {
-      getIt<ApiClient>().updateFcmToken(UpdateFcmTokenRequest(
-          fcmToken: fcmToken!,
-          platform: "ANDROID",
-          userId: getIt<StorageService>().getToken()!));
-    }
-    // 🔹 Initialize local notifications
-    await _initLocalNotifications();
 
-    // 🔹 Initialize FCM listeners
-    initPushNotifications();
+    // 🔹 Save the token and update the backend if it's new
+    await _saveAndSendToken(fcmToken);
+
+    // 🔹 Set up a listener for any future token refreshes
+    _firebaseMessaging.onTokenRefresh.listen((newFcmToken) async {
+      if (kDebugMode) {
+        print('FCM Token Refreshed: $newFcmToken');
+      }
+      await _saveAndSendToken(newFcmToken);
+    });
+
+    // 🔹 Initialize local notifications and push listeners
+    // await _initLocalNotifications(); // Your existing calls
+    // initPushNotifications();         // Your existing calls
+  }
+
+  /// **[NEW HELPER]** Saves the token locally and updates the backend if needed.
+  /// This prevents code duplication for initial setup and token refresh.
+  Future<void> _saveAndSendToken(String fcmToken) async {
+    final storageService = getIt<StorageService>();
+
+    // Only update the backend if the token is new
+    final storedToken = storageService.getFcmToken();
+    if (storedToken == fcmToken) {
+      if (kDebugMode) {
+        print('FCM token is already up-to-date.');
+      }
+      return; // No need to do anything else
+    }
+
+    // Save the new token to local storage
+    await storageService.saveFcmToken(fcmToken);
+
+    // If a user is logged in, send the new token to your server
+    final userId = storageService.getUserId();
+    if (userId != null) {
+      try {
+        await getIt<ApiClient>().updateFcmToken(UpdateFcmTokenRequest(
+          fcmToken: fcmToken,
+          platform: "ANDROID", // Or determine dynamically e.g., using Platform.isIOS
+          userId: userId,
+        ));
+        if (kDebugMode) {
+          print('FCM token successfully sent to backend.');
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          print('Error sending FCM token to backend: $e');
+        }
+        // You might want to implement a retry mechanism here
+      }
+    }
   }
 
   Future<void> _initLocalNotifications() async {

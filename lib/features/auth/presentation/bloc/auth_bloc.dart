@@ -6,6 +6,7 @@ import 'package:life_link/features/auth/presentation/bloc/auth_event.dart';
 import 'package:life_link/features/auth/presentation/bloc/auth_state.dart';
 import 'package:life_link/features/home/presentation/data/modal/update_fcm_token.dart';
 
+import '../../../../core/di/service_locator.dart';
 import '../../../../core/services/database_service/api_retrofit.dart';
 import '../../../home/presentation/data/modal/send_otp_request.dart';
 import '../../../home/presentation/data/modal/verify_otp_request_modal.dart';
@@ -55,10 +56,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
 
       if (response.success) {
+        print(response);
         // Save token and user ID if available
         if (response.token != null && response.user?.id != null) {
           await storageService.saveToken(response.token!);
           await storageService.saveUserId(response.user!.id!);
+
+        }
+        final fcmToken = getIt<StorageService>().getFcmToken();
+        if(fcmToken!=null && response.user?.id!=null) {
+          await getIt<ApiClient>().updateFcmToken(UpdateFcmTokenRequest(
+            fcmToken: fcmToken,
+            platform: "ANDROID",
+            // Or determine dynamically e.g., using Platform.isIOS
+            userId: response.user!.id!,
+          ));
         }
 
         if (response.isRegistered) {
@@ -71,10 +83,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     } on DioException catch (e) {
       print('DioException verifying OTP: $e');
-      emit(AuthError('Failed to verify OTP. Check your internet.'));
+      emit(AuthError('Failed to verify OTP. Check your internet.$e'));
     } catch (e) {
       print('Unexpected error verifying OTP: $e');
-      emit(AuthError('An unexpected error occurred.'));
+      emit(AuthError('An unexpected error occurred.$e'));
     }
   }
 
@@ -89,6 +101,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         if (response.token != null && response.user?.id != null) {
           await storageService.saveToken(response.token!);
           await storageService.saveUserId(response.user!.id!);
+        }
+        final fcmToken = getIt<StorageService>().getFcmToken();
+        if(fcmToken!=null && response.user!.id!=null) {
+          await getIt<ApiClient>().updateFcmToken(UpdateFcmTokenRequest(
+            fcmToken: fcmToken,
+            platform: "ANDROID",
+            // Or determine dynamically e.g., using Platform.isIOS
+            userId: response.user!.id!,
+          ));
         }
         emit(AuthLoggedIn());
       } else {
